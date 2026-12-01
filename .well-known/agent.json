@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "name": "open-brain-public",
+  "title": "Open Brain \u2014 Personal Semantic Memory MCP Server",
+  "description": "Self-hosted Personal Semantic Memory MCP server on PostgreSQL + pgvector with hybrid BM25/vector search, chunk citations, staleness lifecycle, and Obsidian sync.",
+  "license": "MIT",
+  "url": "https://mohan-n-swamy.github.io/repos/open-brain-public/",
+  "repository": "https://github.com/mohan-n-swamy/open-brain-public",
+  "documentationUrl": "https://mohan-n-swamy.github.io/repos/open-brain-public/llms-full.txt",
+  "llmsTxtUrl": "https://mohan-n-swamy.github.io/repos/open-brain-public/llms.txt",
+  "aiManifestUrl": "https://mohan-n-swamy.github.io/repos/open-brain-public/ai-manifest.json",
+  "capabilities": [
+    "Hybrid retrieval (`search_chunks`, `search_summaries`) supporting both calibrated weighted scoring (0.55 cosine + 0.20 BM25 + 0.15 recency + 0.20 canonical) and Reciprocal Rank Fusion (`RRF k=60`).",
+    "Instant zero-database CLI demo (`python3 bin/ob-demo.py ./sample-vault`) to test chunking, secret scrubbing, and cited retrieval in under one second.",
+    "Citation-enforced payloads: every result header carries `[chunk:<id>]` plus similarity, keyword score, and age metadata.",
+    "One-way Obsidian importer (`import-obsidian.py`) with pre-embedding secret redaction, SHA-256 fingerprint short-circuiting, revision supersession, and 50% mount-guard orphan circuit breakers.",
+    "Zero-egress local embeddings by default via Ollama `bge-m3` (1024 dimensions), with `.env` overrides for any OpenAI-compatible embedding API.",
+    "Constant-time SHA-256 `x-brain-key` header authentication, `failed_queries` knowledge-gap telemetry, and `mcp/vault_save_mcp.py` stdio push tool."
+  ],
+  "keywords": [
+    "mcp-server",
+    "model-context-protocol",
+    "pgvector",
+    "semantic-search",
+    "hybrid-search",
+    "second-brain",
+    "obsidian",
+    "long-term-memory",
+    "rag",
+    "personal-ai",
+    "postgresql",
+    "python"
+  ]
+}

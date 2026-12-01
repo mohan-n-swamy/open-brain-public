@@ -1,0 +1,128 @@
+# Open Brain -- self-hosted Docker Compose stack on knowledge_garden VPS.
+# Port of @velo's Kubernetes StatefulSet (vendor/k8s-deployment/) to Compose.
+#
+# Three services (post-2026-06-07 SPOF-kill):
+#   openbrain-db     -- Postgres 16 + pgvector (schema from ./init.sql, 1024-dim)
+#   openbrain-mcp    -- Deno MCP server from vendor/k8s-deployment/, x-brain-key auth
+#   openbrain-embed  -- VPS-local Ollama (bge-m3, 1024-dim), co-located with the DB
+#
+# History: openbrain-embed was retired 2026-05-07 (embedding moved to the Mac
+# mini over Tailscale), then RE-ADDED 2026-06-07 to kill the mini-reachability
+# SPOF on capture_thought — embedder now lives next to Postgres again. The
+# 2026-06-07 change was hand-edited on the VPS first and reconciled back into
+# git 2026-06-10 (spec 001 T-003). EMBEDDING_API_BASE points at
+# http://openbrain-embed:11434/v1. Chat cascade tiers stay env-configured.
+#
+# External HTTPS: nginx-proxy on the VPS fronts openbrain-mcp:8000 at
+# https://brain.knowledge_garden.dev . nginx-proxy already has Let's Encrypt wired.
+
+name: openbrain
+
+services:
+
+  openbrain-db:
+    image: pgvector/pgvector:pg16
+    container_name: openbrain-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./db-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Published on 127.0.0.1:5433 of the VPS host for SSH-tunnel access from
+    # the Mac (bulk Obsidian imports run locally and reach the DB via tunnel).
+    # Not exposed to the public internet — binding is localhost-only.
+    ports:
+      - "127.0.0.1:5433:5432"
+    networks:
+      - openbrain
+
+  openbrain-mcp:
+    build:
+      # Build context = vendored OB1 k8s-deployment dir.
+      # Keeps us rebase-clean against upstream Dockerfile/index.ts/deno.json.
+      context: ../vendor/k8s-deployment
+      dockerfile: Dockerfile
+      args:
+        # spec 001 T-108: ship-mcp.sh exports GIT_SHA so the image bakes its
+        # identity; GET /healthz serves it for served==built verification.
+        GIT_SHA: ${GIT_SHA:-dev}
+    container_name: openbrain-mcp
+    restart: unless-stopped
+    depends_on:
+      openbrain-db:
+        condition: service_healthy
+      # openbrain-embed dependency removed 2026-05-07 — embedding and chat now
+      # use endpoints configured through the environment variables below.
+    environment:
+      # --- Postgres connection ---
+      DB_HOST: openbrain-db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+      # --- MCP auth ---
+      MCP_ACCESS_KEY: ${MCP_ACCESS_KEY}
+
+      # --- Embedding (local Ollama, bge-m3 1024-dim) ---
+      EMBEDDING_API_BASE: ${EMBEDDING_API_BASE}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+
+      # --- Chat cascade: primary -> fallback1 -> fallback2 ---
+      CHAT_PRIMARY_API_BASE: ${CHAT_PRIMARY_API_BASE:-}
+      CHAT_PRIMARY_API_KEY: ${CHAT_PRIMARY_API_KEY:-}
+      CHAT_PRIMARY_MODEL: ${CHAT_PRIMARY_MODEL:-}
+      CHAT_FALLBACK1_API_BASE: ${CHAT_FALLBACK1_API_BASE:-}
+      CHAT_FALLBACK1_API_KEY: ${CHAT_FALLBACK1_API_KEY:-}
+      CHAT_FALLBACK1_MODEL: ${CHAT_FALLBACK1_MODEL:-}
+      CHAT_FALLBACK2_API_BASE: ${CHAT_FALLBACK2_API_BASE:-}
+      CHAT_FALLBACK2_API_KEY: ${CHAT_FALLBACK2_API_KEY:-}
+      CHAT_FALLBACK2_MODEL: ${CHAT_FALLBACK2_MODEL:-}
+
+      PORT: ${PORT}
+    # Fronted by the existing manual nginx-proxy at brain.knowledge_garden.dev.
+    # Reachable via the shared proxy-net network by container name; no host port
+    # publish needed. (If you want to curl from the VPS host for debugging,
+    # temporarily add: ports: ["127.0.0.1:${PORT}:${PORT}"])
+    networks:
+      - openbrain
+      - proxy-net
+
+  # Re-added 2026-06-07 (SPOF-kill): VPS-local embedder, no host port — only
+  # reachable on the internal openbrain network. Fresh volume needs a one-time
+  # `docker exec openbrain-embed ollama pull bge-m3` (matters for cold rebuilds).
+  openbrain-embed:
+    image: ollama/ollama:0.30.6
+    container_name: openbrain-embed
+    restart: unless-stopped
+    volumes:
+      - openbrain-embed-models:/root/.ollama
+    # voc-ct-net added 2026-07-19: voc-ct M23 embed worker (OLLAMA_BGE_M3_URL)
+    # moved off the retired mini Ollama onto this embedder.
+    networks:
+      - openbrain
+      - voc-ct-net
+
+networks:
+  openbrain:
+    driver: bridge
+  # External network shared with nginx-proxy and the other knowledge_garden services.
+  # See wiki/knowledge_garden-vps.md for topology.
+  proxy-net:
+    external: true
+  # External: voc-control-tower network (M23 embed worker reaches openbrain-embed).
+  voc-ct-net:
+    external: true
+    name: voc-ct_voc-ct-net
+
+volumes:
+  openbrain-embed-models:

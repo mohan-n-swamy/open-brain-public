@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Brain — Revision Lifecycle & 2026 Memory Architecture — Architecture & Operations Surface</title>
+<style>
+  :root {
+    --bg: #111110;
+    --panel: #191816;
+    --line: #2E2C28;
+    --ink: #F2EFE9;
+    --muted: #A39E93;
+    --accent: #D97757;
+    --ok: #5CA37C;
+    --warn: #E0A84B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 36px 44px;
+    width: 1440px;
+    min-height: 900px;
+    font-variant-numeric: tabular-nums;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 960px; line-height: 1.45; }
+  .meta-right {
+    text-align: right;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-val { font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .kpi-note { font-size: 12px; color: var(--ok); }
+  .flow-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    background: var(--bg);
+  }
+  .step-idx {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .arrow { color: var(--muted); font-size: 14px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+  .panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  .env-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--warn);
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="badge">LIFECYCLE · ORPHAN CIRCUIT BREAKER · BENCHMARK</div>
+      <h1>Open Brain — Revision Lifecycle & 2026 Memory Architecture</h1>
+      <div class="sub">How One-Way Markdown Ownership + Temporal Supersession Avoids Split-Brain & Stale Vector Drift</div>
+    </div>
+    <div class="meta-right">
+      <div>LICENSE · MIT OPEN SOURCE</div>
+      <div>DATA · SYNTHETIC DEMO SEED</div>
+      <div>CONFIG · .env + ADAPTERS</div>
+    </div>
+  </div>
+  <div class="kpis"><div class="kpi"><div class="kpi-label">Orphan Circuit Breaker</div><div class="kpi-val">50% Floor</div><div class="kpi-note">Halts sweep if vault mount is absent or partial</div></div><div class="kpi"><div class="kpi-label">Secret Pre-Scrubber</div><div class="kpi-val">Pre-Embed</div><div class="kpi-note">Strips sk-ant / AIza / xoxb / PAT before vectorizing</div></div><div class="kpi"><div class="kpi-label">Offline CLI Demo</div><div class="kpi-val">Zero DB</div><div class="kpi-note">python3 bin/ob-demo.py ./sample-vault runs in <1s</div></div><div class="kpi"><div class="kpi-label">Citation Discipline</div><div class="kpi-val">[chunk:ID]</div><div class="kpi-note">Blocks downstream LLM metadata confabulation</div></div></div>
+  <div class="flow-bar"><div class="step"><span class="step-idx">01</span><span>Edit or Move Note in Obsidian</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">02</span><span>New SHA-256 Fingerprint Computed</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">03</span><span>Prior Note Chunks Marked stale=true</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">04</span><span>50% Mount Guard Protects Sweeps</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">05</span><span>include_stale=true Preserves Audit Trail</span></div></div>
+  <div class="panel">
+    <div class="panel-title">Live Synthetic Control Surface · Configurable Invariants</div>
+    <table>
+      <thead><tr><th>Architecture Dimension</th><th>Open Brain (This Repo)</th><th>Mem0 (SDK/MCP)</th><th>Graphiti (Zep)</th><th>Basic Memory</th></tr></thead>
+      <tbody><tr><td>Authored Source of Truth</td><td>Local Obsidian Markdown (one-way sync)</td><td>Opaque Vector / Cloud Store</td><td>Neo4j / FalkorDB Graph</td><td>Local Markdown (two-way)</td></tr><tr><td>Search Fusion</td><td>pgvector Cosine + Postgres BM25 + RRF</td><td>Vector + Keyword + Graph</td><td>Graph Traversal + Temporal</td><td>Link + Local Text</td></tr><tr><td>Fact Supersession</td><td>note_hash staling + canonical +0.20 boost</td><td>Distillation overwrite/append</td><td>Edge validity windows</td><td>Manual file edit</td></tr><tr><td>Cross-Host Remote MCP</td><td>Built-in HTTP MCP + constant-time key</td><td>Cloud or self-hosted API</td><td>Self-hosted Graph + MCP</td><td>Primarily local stdio</td></tr><tr><td>License</td><td>MIT (core) + OB1 FSL-1.1-MIT recipes</td><td>Apache-2.0 / Managed Cloud</td><td>Apache-2.0</td><td>AGPL-3.0</td></tr></tbody>
+    </table>
+  </div>
+  <div class="env-strip">
+    <span>Configurable Inputs (.env.example):</span>
+    <code>--stale-orphaned</code><code>--max-stale-pct 20</code><code>--repair-missing-embeddings</code><code>ob-capture-closure</code><code>ob-demo.py</code>
+  </div>
+</body>
+</html>

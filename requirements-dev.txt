@@ -1,0 +1,7 @@
+# Dev/test deps (spec 001 T-005).
+# Superset of vendor/obsidian-vault-import/requirements.txt — the tests
+# importlib-load import-obsidian.py, which sys.exit(1)s on missing deps,
+# so these MUST stay in lockstep with the vendor file.
+python-frontmatter>=1.0
+requests>=2.28
+psycopg2-binary>=2.9

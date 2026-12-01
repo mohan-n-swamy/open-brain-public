@@ -1,0 +1,6 @@
+obsidian-sync-log.json
+import-report.md
+*.env
+.env
+__pycache__/
+*.pyc

@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+        if: hashFiles('requirements.txt') != ''
+      - run: pip install pytest -r requirements-dev.txt
+        if: hashFiles('requirements-dev.txt') != ''
+      - run: python -m pytest tests/ -v
+        if: hashFiles('tests/') != ''
+      - name: Secret scan
+        run: |
+          # Key shapes, not prefixes: a comment or spec that names the sk-ant-api03 prefix is not a key.
+          # Only file:line is printed, so a hit never copies the key into the CI log.
+          hits=$(grep -rnE "sk-ant-api03-[A-Za-z0-9_-]{20,}" --include="*.ts" --include="*.py" --include="*.md" . | grep -v ".example" | grep -v "REDACTED" | cut -d: -f1,2 || true)
+          if [ -n "$hits" ]; then
+            echo "FAIL: live key found at:"; echo "$hits"; exit 1
+          fi

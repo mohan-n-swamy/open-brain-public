@@ -1,0 +1,4 @@
+python-frontmatter>=1.0
+requests>=2.28
+# --- FORK vs upstream 7595a88: psycopg2-binary for direct Postgres inserts.
+psycopg2-binary>=2.9

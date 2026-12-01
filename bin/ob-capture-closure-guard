@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+self=$(readlink "$0" 2>/dev/null || printf '%s' "$0")
+repo=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd)
+exec "$repo/.venv-dev/bin/python" "$repo/sync/capture-closure-guard.py" "$@"

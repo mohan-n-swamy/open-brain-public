@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Brain — Self-Hosted Semantic Memory MCP — Architecture & Operations Surface</title>
+<style>
+  :root {
+    --bg: #111110;
+    --panel: #191816;
+    --line: #2E2C28;
+    --ink: #F2EFE9;
+    --muted: #A39E93;
+    --accent: #D97757;
+    --ok: #5CA37C;
+    --warn: #E0A84B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 36px 44px;
+    width: 1440px;
+    min-height: 900px;
+    font-variant-numeric: tabular-nums;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 960px; line-height: 1.45; }
+  .meta-right {
+    text-align: right;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-val { font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .kpi-note { font-size: 12px; color: var(--ok); }
+  .flow-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    background: var(--bg);
+  }
+  .step-idx {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .arrow { color: var(--muted); font-size: 14px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+  .panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  .env-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--warn);
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="badge">MCP SERVER · PGVECTOR · SECOND BRAIN</div>
+      <h1>Open Brain — Self-Hosted Semantic Memory MCP</h1>
+      <div class="sub">PostgreSQL 16 + pgvector + BM25 Hybrid & RRF Retrieval + Citation Protocol + One-Way Obsidian Sync</div>
+    </div>
+    <div class="meta-right">
+      <div>LICENSE · MIT OPEN SOURCE</div>
+      <div>DATA · SYNTHETIC DEMO SEED</div>
+      <div>CONFIG · .env + ADAPTERS</div>
+    </div>
+  </div>
+  <div class="kpis"><div class="kpi"><div class="kpi-label">MCP Tools Exposed</div><div class="kpi-val">7 + Push</div><div class="kpi-note">search · summaries · stats · mark · capture · save</div></div><div class="kpi"><div class="kpi-label">Retrieval Modes</div><div class="kpi-val">Weighted + RRF</div><div class="kpi-note">Cosine + BM25 ts_rank + 90d decay + canonical</div></div><div class="kpi"><div class="kpi-label">Embedding Egress</div><div class="kpi-val">0 Bytes</div><div class="kpi-note">Local Ollama bge-m3 (1024-dim) default</div></div><div class="kpi"><div class="kpi-label">Automated Test Suite</div><div class="kpi-val">104 Green</div><div class="kpi-note">Search contract, supersession, secret scrub, RRF</div></div></div>
+  <div class="flow-bar"><div class="step"><span class="step-idx">01</span><span>Obsidian Markdown Vaults</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">02</span><span>import-obsidian.py (Scrub + SHA-256)</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">03</span><span>Postgres 16 + pgvector + GIN tsvector</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">04</span><span>Deno HTTP MCP (x-brain-key)</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">05</span><span>Claude Code / Cursor / Codex / Grok</span></div></div>
+  <div class="panel">
+    <div class="panel-title">Live Synthetic Control Surface · Configurable Invariants</div>
+    <table>
+      <thead><tr><th>MCP Tool</th><th>Inputs</th><th>Behavior & Citation Contract</th><th>P95 Target</th></tr></thead>
+      <tbody><tr><td>search_chunks</td><td>query, vault, folder, after, limit</td><td>Hybrid cosine + BM25 + recency; returns [chunk:ID] headers</td><td>< 120 ms</td></tr><tr><td>search_summaries</td><td>query, vault, include_glossary</td><td>Targets distilled wiki/garden pages + auto-pulls Risks/Gotchas</td><td>< 150 ms</td></tr><tr><td>capture_thought</td><td>content, tags, source</td><td>Stores fleeting mobile/desktop thought into Postgres without touching vault</td><td>< 80 ms</td></tr><tr><td>mark_chunk</td><td>chunk_id, stale | canonical | clear</td><td>Deprioritizes outdated chunks or boosts canonical reference (+0.20)</td><td>< 40 ms</td></tr><tr><td>failed_queries</td><td>days, limit</td><td>Lists zero-hit searches from query_log to surface knowledge gaps</td><td>< 50 ms</td></tr><tr><td>vault_save_mcp</td><td>content, title, category</td><td>Stdio MCP push path writing clean Markdown notes into vault inbox</td><td>< 30 ms</td></tr></tbody>
+    </table>
+  </div>
+  <div class="env-strip">
+    <span>Configurable Inputs (.env.example):</span>
+    <code>DB_HOST</code><code>OPENBRAIN_API_KEY</code><code>OPENBRAIN_FUSION_MODE</code><code>EMBEDDING_API_BASE</code><code>EMBEDDING_MODEL</code><code>VAULT_PATH</code>
+  </div>
+</body>
+</html>

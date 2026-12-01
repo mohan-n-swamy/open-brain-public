@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.local
+.env.bak*
+*.env.bak*
+*.env.production
+
+# Container volume data — never commit
+compose/db-data/
+compose/ollama-data/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node (if the MCP fork uses it)
+node_modules/
+
+# Logs
+*.log
+sync/obsidian-sync-log.json
+vendor/obsidian-vault-import/obsidian-sync-log.json
+
+# Sync artifacts with PII — never commit (audit 2026-06-10, spec 001 T-001)
+sync/*-sync-log.json
+sync/*-import-report-*.md
+sync/download.txt
+
+# Session/tooling state
+.claude/
+.stress-test-temp/
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+.venv-dev/
+.codegraph/
