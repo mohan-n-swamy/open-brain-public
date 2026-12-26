@@ -1,5 +1,7 @@
 # Open Brain — Personal Semantic Memory MCP Server
 
+[![Start](https://github.com/mohan-n-swamy/open-brain-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/open-brain-public/actions/workflows/start.yml)
+
 Open Brain is a self-hosted Model Context Protocol (MCP) server backed by PostgreSQL 16 and pgvector that gives Claude Code, Cursor, Codex, and desktop AI clients shared hybrid semantic-and-keyword memory over your Obsidian Markdown vaults.
 
 ![Open Brain — Personal Semantic Memory MCP Server Overview](docs/screens/overview.png)
@@ -19,16 +21,17 @@ Standard RAG setups over personal notes fail in three predictable ways: pure vec
 - Zero-egress local embeddings by default via Ollama `bge-m3` (1024 dimensions), with `.env` overrides for any OpenAI-compatible embedding API.
 - Constant-time SHA-256 `x-brain-key` header authentication, `failed_queries` knowledge-gap telemetry, and `mcp/vault_save_mcp.py` stdio push tool.
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/open-brain-public.git
-cd open-brain-public
-cp .env.example .env
-python3 bin/ob-demo.py ./sample-vault "hybrid search" --mode rrf   # instant zero-DB local demo
-cp compose/.env.example compose/.env && docker compose -f compose/docker-compose.yml up -d
-ollama pull bge-m3 && python3 vendor/obsidian-vault-import/import-obsidian.py --vault main --vault-path ./sample-vault
+git clone https://github.com/mohan-n-swamy/open-brain-public.git && cd open-brain-public && make start
 ```
+
+When it works, you see ranked `[chunk:...]` search output from `bin/ob-demo.py`, `OK` from the `unittest` suite, and `5 passed` from `pytest`.
+
+Prerequisites: Python 3.10+ (with `venv` and `pip`), `make`.
+
+Next: copy `compose/.env.example` to `compose/.env`, start PostgreSQL and pgvector with `docker compose -f compose/docker-compose.yml up -d`, pull the embedding model with `ollama pull bge-m3`, and index the sample vault with `.venv-dev/bin/python vendor/obsidian-vault-import/import-obsidian.py --vault main --vault-path ./sample-vault`.
 
 ## Configure for Your Organization
 

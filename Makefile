@@ -3,12 +3,20 @@
 VENV := .venv-dev
 PY   := $(VENV)/bin/python
 
-.PHONY: test hooks install-capture-closure
+.PHONY: start test hooks install-capture-closure
+
+.env:
+	cp .env.example .env
 
 $(VENV)/bin/activate: requirements-dev.txt
-	python3 -m venv $(VENV)
-	$(VENV)/bin/pip install -q -r requirements-dev.txt
+	[ -x $(VENV)/bin/python ] || python3 -m venv $(VENV)
+	$(VENV)/bin/pip install --no-cache-dir -q -r requirements-dev.txt
 	touch $(VENV)/bin/activate
+
+start: .env $(VENV)/bin/activate
+	$(PY) bin/ob-demo.py ./sample-vault "hybrid search" --mode rrf
+	$(PY) -m unittest discover -s tests -v
+	$(VENV)/bin/pytest -q tests/test_soft_delete_roots.py
 
 test: $(VENV)/bin/activate
 	$(PY) -m unittest discover -s tests -v

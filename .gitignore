@@ -40,4 +40,5 @@ sync/download.txt
 .vscode/
 .idea/
 .venv-dev/
+.pytest_cache/
 .codegraph/
