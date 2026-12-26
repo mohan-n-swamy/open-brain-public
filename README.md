@@ -1,5 +1,7 @@
 # Open Brain — Personal Semantic Memory MCP Server
 
+[![Start](https://github.com/mohan-n-swamy/open-brain-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/open-brain-public/actions/workflows/start.yml)
+
 Open Brain is a self-hosted Model Context Protocol (MCP) server backed by PostgreSQL 16 and pgvector that gives Claude Code, Cursor, Codex, and desktop AI clients shared hybrid semantic-and-keyword memory over your Obsidian Markdown vaults.
 
 ![Open Brain — Personal Semantic Memory MCP Server Overview](docs/screens/overview.png)
